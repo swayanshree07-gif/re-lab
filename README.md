@@ -1,122 +1,31 @@
-# re-lab — a self-made reverse engineering course
+# re-lab: a self-made reverse engineering course
 
-28 original, harmless Linux crackmes that get steadily harder, built to
-practise with Ghidra, gdb (+GEF), objdump, strace and ltrace. Path: plain string
-compare → stack strings → XOR → math keys → stripped binaries → keygens →
-anti-debug → self-modifying code → hand-made control-flow flattening → custom VM →
-multi-stage final boss.
+re-lab is a set of **28 original, harmless Linux crackmes** that get steadily harder. Each one is a small program
+that asks for a password (or a name and serial) and you have to work out the right answer by taking the binary apart
+with tools such as Ghidra, gdb (with GEF), objdump, strace and ltrace. The course runs from a plain string compare up
+to a multi-stage final boss: stack strings → XOR → math keys → stripped binaries → keygens → anti-debug →
+self-modifying code → hand-made control-flow flattening → custom bytecode VM → final boss. Two challenges are built
+for other CPUs (RISC-V and AArch64).
 
 ![make demo: every challenge rebuilt and solved by its own solver](docs/media/demo.gif)
 
 *A real `make demo` run (clean build, then each `solve.py` against its binary), replayed at its recorded pace. Captured by `tools/media/capture.py`.*
 
-Every crackme reads one line (08: two lines, name then serial) from stdin and prints `Correct!` (exit 0) or `Wrong.`
-(exit 1). No networking, no files touched, nothing persistent.
+Every crackme reads one line from stdin (challenge 08 reads two lines: name, then serial) and prints `Correct!`
+(exit code 0) or `Wrong.` (exit code 1). They do no networking, touch no files and leave nothing behind. All
+obfuscation, packing and VMs are written by hand; no third-party packers are used.
 
-## Build and test
-```
-make all     # build every challenge into dist/ (git-ignored)
-make test    # builds, then runs each solve.py + a wrong-input check
-make lint    # required files present, README briefs leak no spoilers
-make check   # rvemu self-test + test + test-z3 + lint
-make test-z3 # z3 solvers (solve_z3.py) for 05 and 08; symbolic part skipped if z3 missing
-make clean
-make demo    # clean build + solve all, summary table, exits 0 iff 28/28 (tools/demo.sh)
-```
-Requires `gcc`, `make`, `python3`, `objdump` (binutils). The 10-ptrace, 11-timing and
-12-int3-scan, 16-cff-manual and 17-opaque tests also use `gdb` (and 10 uses `strace`) when installed (skipped otherwise).
-
-## Play
-```
-make all
-./dist/01-plain-strcmp
-```
-Read only `challenges/NN-name/README.md` (the brief). **Spoilers:** `src/`, `solve.py`.
-Full solution writeups are kept outside this repo.
+Every challenge ships with an **automated solver** (`solve.py`) that recovers the key the way a reverser would and
+doubles as its test, so `make test` proves all 28 are solvable. Challenges 05 and 08 also have z3 solvers.
+Each challenge has a spoiler-free brief (`README.md`) and a `HINTS.md` with three folded hint levels
+(nudge → direction → near-spoiler).
 
 ![Wrong guesses against four crackmes](docs/media/play-session.png)
 
 *What playing looks like: real wrong guesses against 01, 03, 08 and 28. No answers are shown.*
 
-## Layout
-```
-challenges/NN-name/
-  README.md     brief: goal, difficulty, allowed tools (no spoilers)
-  HINTS.md      three graded hints in <details> blocks
-  Makefile      builds $(DIST)/NN-name
-  src/          source (spoiler) + SPOILERS (secret strings, used by lint)
-  solve.py      automated solver = the test
-tools/
-  run_tests.py  test runner (make test)
-  lint.py       structure/spoiler lint (make lint); also checks for an external writeup per challenge
-  demo.sh       final demo (make demo)
-  crackme.py    helpers shared by solvers (run/accepted, strings, tiny ELF64 reader:
-                sections, symbols, bytes at a vaddr)
-  gdbtrace.py   gdb value tracer: print an expression on every breakpoint hit
-                (dispatcher state traces for flattened code; --hw option)
-  new-challenge.sh NN-name   scaffold a new challenge
-  rvemu.py      own RV64IM emulator (used when qemu-riscv64 is missing)
-  ghidra_dump.sh  Ghidra-headless dump: functions, strings, decompiled C
-  difficulty.py builds the difficulty table below
-  README.md     what each tool does, with examples
-  media/        capture.py (runs the project, records output) + render.py (makes docs/media/)
-```
-
-## How it fits together
-```mermaid
-flowchart LR
-  subgraph challenge["challenges/NN-name/"]
-    SRC["src/*.c, *.cpp, *.S<br/>(spoiler)"]
-    MK[Makefile]
-    SOL[solve.py]
-    BRIEF[README.md + HINTS.md]
-  end
-  SRC --> MK -->|gcc / clang / ld.lld| BIN["dist/NN-name<br/>x86-64 · RV64 · AArch64"]
-  BIN -->|stdin → Correct!/Wrong.| SOL
-  CM[tools/crackme.py<br/>ELF reader, run helpers] --> SOL
-  GT[tools/gdbtrace.py] --> SOL
-  RV[tools/rvemu.py<br/>RV64IM emulator] -->|runs 23-riscv| SOL
-  SOL --> RT[tools/run_tests.py<br/>make test]
-  SOL --> DEMO[tools/demo.sh<br/>make demo]
-  BRIEF --> LINT[tools/lint.py<br/>make lint]
-  SRC -->|SPOILERS list| LINT
-  DESK["writeups<br/>(outside repo)"] --> LINT
-```
-
-### Repo map
-```mermaid
-flowchart TB
-  R[re-lab/] --> C[challenges/ — 28 crackmes, one folder each]
-  R --> T[tools/ — shared solver helpers, test runner, lint, demo]
-  R --> D[dist/ — built binaries, git-ignored]
-  R --> M[docs/media/ — README media + raw captures]
-  R --> MF[Makefile — all / test / lint / check / demo]
-  C --> C1[README.md brief · HINTS.md · Makefile · src/ · solve.py]
-  T --> T1[crackme.py · run_tests.py · lint.py · demo.sh]
-  T --> T2[gdbtrace.py · rvemu.py · difficulty.py · ghidra_dump.sh]
-  T --> T3[media/ — capture.py + render.py make these images]
-```
-
-### `make test` pipeline
-```mermaid
-flowchart TD
-  A[make test] --> B[make all: build every challenge into dist/]
-  B --> C{for each challenge}
-  C --> D{native arch?}
-  D -->|x86-64| E[run binary directly]
-  D -->|RISC-V| F[qemu-riscv64 if present, else tools/rvemu.py]
-  D -->|AArch64| G[qemu-aarch64 if present, else native twin]
-  E & F & G --> H[solve.py recovers the key and feeds it]
-  H --> I{prints Correct!, exit 0?}
-  I -->|yes| J[wrong-input check: must print Wrong., exit 1]
-  I -->|no| X[FAIL]
-  J -->|ok| K[optional gdb / strace behaviour tests]
-  K --> C
-  C -->|done| Z[summary: N/28 passed]
-```
-
-## Challenges
-Generated by `python3 tools/difficulty.py` from each challenge brief. Every challenge also has a `HINTS.md` with three folded hint levels (nudge → direction → near-spoiler); `make lint` checks it has all three and leaks no key.
+### Challenges
+Generated by `python3 tools/difficulty.py` from each challenge brief.
 
 | # | Challenge | Topic | Difficulty | Time |
 |---|---|---|---|---|
@@ -151,18 +60,173 @@ Generated by `python3 tools/difficulty.py` from each challenge brief. Every chal
 
 ![Solver time per challenge](docs/media/solve-times.png)
 
-*Wall time of each automated solver, mean of three real `make demo` runs (demo prints 0.1 s resolution). The timing (11) and keygen-search (05, 06) solvers and the 3-stage boss (28) are the slow ones. 11-timing can occasionally miss its timing window on a heavily loaded machine; re-run it.*
+*Wall time of each automated solver, mean of three real `make demo` runs (demo prints 0.1 s resolution). The timing (11) and keygen-search (05, 06) solvers and the 3-stage boss (28) are the slow ones.*
 
 ![Binary size and architecture](docs/media/binaries.png)
 
 *Every built binary in `dist/`: 26 x86-64, one RISC-V (23) and one AArch64 (24).*
 
-## Status
-**Complete.** All 28 challenges build, `make check` passes (28/28, lint clean) and
-`make demo` solves 28/28. Every challenge has a solver; 05 and 08 also have z3 solvers.
+### How it fits together
+Each challenge folder holds its source, a Makefile, its brief and its solver. The Makefiles build into `dist/`;
+the solvers use shared helpers in `tools/` and are driven by the test runner, the demo and the lint.
 
-### Known limitations
-- **z3:** `challenges/05-math-key/solve_z3.py` and `challenges/08-keygen-name/solve_z3.py` (`make test-z3`) always run the concrete model check; the symbolic search runs only if `z3` imports (`pip install z3-solver`), else it is skipped. The z3 paths (also the optional one in 25) have not been exercised in testing.
-- **RISC-V (23):** run through `qemu-riscv64` if installed, else `tools/rvemu.py`; `make rvemu-test` compares the emulator with a native build.
-- **AArch64 (24):** run through `qemu-aarch64` if installed; otherwise the run checks are skipped and the solver tests its keygen on a native x86-64 twin built from the same source. The qemu-user paths have not been exercised in testing.
-- **Ghidra headless:** `tools/ghidra_dump.sh <binary>` (`make ghidra-test`) is skipped unless a working Ghidra install is found (Ghidra 12.2 needs JDK 25); it has not been exercised in testing.
+```mermaid
+flowchart LR
+  subgraph challenge["challenges/NN-name/"]
+    SRC["src/*.c, *.cpp, *.S<br/>(spoiler)"]
+    MK[Makefile]
+    SOL[solve.py]
+    BRIEF[README.md + HINTS.md]
+  end
+  SRC --> MK -->|gcc / clang / ld.lld| BIN["dist/NN-name<br/>x86-64 · RV64 · AArch64"]
+  BIN -->|stdin → Correct!/Wrong.| SOL
+  CM[tools/crackme.py<br/>ELF reader, run helpers] --> SOL
+  GT[tools/gdbtrace.py] --> SOL
+  RV[tools/rvemu.py<br/>RV64IM emulator] -->|runs 23-riscv| SOL
+  SOL --> RT[tools/run_tests.py<br/>make test]
+  SOL --> DEMO[tools/demo.sh<br/>make demo]
+  BRIEF --> LINT[tools/lint.py<br/>make lint]
+  SRC -->|SPOILERS list| LINT
+  DESK["writeups<br/>(outside repo)"] --> LINT
+```
+
+<details>
+<summary>Repo layout</summary>
+
+```
+challenges/NN-name/
+  README.md     brief: goal, difficulty, allowed tools (no spoilers)
+  HINTS.md      three graded hints in <details> blocks
+  Makefile      builds $(DIST)/NN-name
+  src/          source (spoiler) + SPOILERS (secret strings, used by lint)
+  solve.py      automated solver = the test
+tools/
+  run_tests.py  test runner (make test)
+  lint.py       structure/spoiler lint (make lint); also checks for an external writeup per challenge
+  demo.sh       final demo (make demo)
+  crackme.py    helpers shared by solvers (run/accepted, strings, tiny ELF64 reader:
+                sections, symbols, bytes at a vaddr)
+  gdbtrace.py   gdb value tracer: print an expression on every breakpoint hit
+                (dispatcher state traces for flattened code; --hw option)
+  new-challenge.sh NN-name   scaffold a new challenge
+  rvemu.py      own RV64IM emulator (used when qemu-riscv64 is missing)
+  ghidra_dump.sh  Ghidra-headless dump: functions, strings, decompiled C
+  difficulty.py builds the challenge table above
+  README.md     what each tool does, with examples
+  media/        capture.py (runs the project, records output) + render.py (makes docs/media/)
+```
+
+```mermaid
+flowchart TB
+  R[re-lab/] --> C[challenges/ — 28 crackmes, one folder each]
+  R --> T[tools/ — shared solver helpers, test runner, lint, demo]
+  R --> D[dist/ — built binaries, git-ignored]
+  R --> M[docs/media/ — README media + raw captures]
+  R --> MF[Makefile — all / test / lint / check / demo]
+  C --> C1[README.md brief · HINTS.md · Makefile · src/ · solve.py]
+  T --> T1[crackme.py · run_tests.py · lint.py · demo.sh]
+  T --> T2[gdbtrace.py · rvemu.py · difficulty.py · ghidra_dump.sh]
+  T --> T3[media/ — capture.py + render.py make these images]
+```
+
+More on each helper, with examples: [tools/README.md](tools/README.md).
+</details>
+
+## System requirements
+- **OS:** Linux on x86-64. Tested on Ubuntu 24.04 LTS. The crackmes use Linux syscalls (ptrace, `/proc`, mprotect, signals), so macOS and Windows are not supported (WSL2 with Ubuntu should work but is untested).
+- **CPU / RAM / disk:** any x86-64 machine; no GPU needed. Built binaries take well under 1 MB; the repo itself is small.
+- **Required packages:**
+  - `make`, `gcc` and `g++` (tested with GCC 13.3; 27 is C++)
+  - `clang` and `ld.lld` (tested with clang 18) to build the RISC-V (23) and AArch64 (24) challenges and the emulator self-test
+  - `python3` (tested with 3.12; solvers use only the standard library)
+  - `objdump` (binutils)
+
+  ```
+  sudo apt update
+  sudo apt install build-essential clang lld binutils python3
+  ```
+- **Optional tools** (everything still builds and `make test` still passes without them):
+
+  | Tool | Install | Without it |
+  |---|---|---|
+  | `gdb` | `sudo apt install gdb` | behaviour tests for 10, 11, 12, 16 and 17 are skipped |
+  | `strace` | `sudo apt install strace` | the strace test for 10 is skipped |
+  | `ltrace` | `sudo apt install ltrace` | only needed for playing by hand |
+  | `qemu-riscv64`, `qemu-aarch64` | `sudo apt install qemu-user` | 23 runs in the built-in `tools/rvemu.py`; 24's run checks are skipped and its keygen is tested on a native x86-64 twin |
+  | `z3` | `pip install z3-solver` (in a venv) | `make test-z3` runs only the concrete model checks; the symbolic search is skipped |
+  | Ghidra (12.2 needs JDK 25) | from ghidra-sre.org | `make ghidra-test` / `tools/ghidra_dump.sh` are skipped |
+  | GEF for gdb | see the GEF project | plain gdb works fine |
+
+  The qemu-user, z3 and Ghidra paths are implemented but have not been exercised in testing.
+
+## How to run
+1. **Clone the repo.**
+   ```
+   git clone https://github.com/swayanshree07-gif/re-lab.git
+   cd re-lab
+   ```
+2. **Install the requirements** (see above), then **build** every challenge into `dist/`:
+   ```
+   make all
+   ```
+   If the build fails at `23-riscv` or `24-aarch64` with `clang` or `ld.lld` not found, install `clang lld`.
+   On some distros the linker is named `ld.lld-<version>`; the Makefiles look for `ld.lld-23` and `ld.lld`, so
+   you can pass it directly: `make all RVLD=ld.lld-18 ALD=ld.lld-18`.
+3. **Run a challenge:**
+   ```
+   ./dist/01-plain-strcmp
+   ```
+4. **What you should see:** it waits for one line of input. Type a guess and press Enter; you get `Wrong.`
+   (exit 1) or, with the right password, `Correct!` (exit 0). Check the exit code with `echo $?`.
+5. **Run the tests:**
+   ```
+   make test
+   ```
+   This builds everything, then for each challenge runs its `solve.py` (must print `Correct!`) and a wrong-input
+   check (must print `Wrong.`), and ends with a summary line `28/28 challenges passed`.
+   If `11-timing` fails on a heavily loaded machine, its timing window was missed; just re-run.
+
+### Playing the course
+Start at 01 and go up. For each challenge read **only** `challenges/NN-name/README.md` (the brief), and open
+`HINTS.md` one level at a time if you get stuck. **Spoilers:** `src/` and `solve.py`. Run the binary from `dist/`:
+```
+cat challenges/01-plain-strcmp/README.md
+./dist/01-plain-strcmp
+```
+23 is a RISC-V binary: run it with `qemu-riscv64 ./dist/23-riscv` or `python3 tools/rvemu.py dist/23-riscv`.
+24 is AArch64: run it with `qemu-aarch64 ./dist/24-aarch64`.
+
+### Other commands
+```
+make list        # list all challenge names
+make lint        # required files present, briefs and hints leak no spoilers
+make test-z3     # z3 solvers for 05 and 08 (symbolic part skipped if z3 is missing)
+make rvemu-test  # self-test: tools/rvemu.py vs a native build of the same code
+make check       # rvemu-test + test + test-z3 + lint
+make demo        # clean build + solve all, summary table, exits 0 only if 28/28 solve
+make ghidra-test # Ghidra-headless dump (skipped unless Ghidra is installed)
+make clean       # delete dist/
+```
+`make lint` also checks for a full solution writeup per challenge. Those writeups are kept outside this repo, so on
+a fresh clone lint just prints a warning that they were not checked and still passes.
+
+<details>
+<summary>What <code>make test</code> does</summary>
+
+```mermaid
+flowchart TD
+  A[make test] --> B[make all: build every challenge into dist/]
+  B --> C{for each challenge}
+  C --> D{native arch?}
+  D -->|x86-64| E[run binary directly]
+  D -->|RISC-V| F[qemu-riscv64 if present, else tools/rvemu.py]
+  D -->|AArch64| G[qemu-aarch64 if present, else native twin]
+  E & F & G --> H[solve.py recovers the key and feeds it]
+  H --> I{prints Correct!, exit 0?}
+  I -->|yes| J[wrong-input check: must print Wrong., exit 1]
+  I -->|no| X[FAIL]
+  J -->|ok| K[optional gdb / strace behaviour tests]
+  K --> C
+  C -->|done| Z[summary: N/28 passed]
+```
+</details>
