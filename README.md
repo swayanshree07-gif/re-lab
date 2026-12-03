@@ -185,6 +185,7 @@ More on each helper, with examples: [tools/README.md](tools/README.md).
    This builds everything, then for each challenge runs its `solve.py` (must print `Correct!`) and a wrong-input
    check (must print `Wrong.`), and ends with a summary line `28/28 challenges passed`.
    If `11-timing` fails on a heavily loaded machine, its timing window was missed; just re-run.
+   All 28 challenges pass (Ghidra check skipped, needs JDK 25) — see [full test results](docs/TEST_RESULTS.md).
 
 ### Playing the course
 Start at 01 and go up. For each challenge read **only** `challenges/NN-name/README.md` (the brief), and open

@@ -1,0 +1,51 @@
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/01-plain-strcmp src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/02-stack-strings src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/03-xor-single src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/04-xor-rolling src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/05-math-key src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/06-serial-format src/main.c
+cc -O2 -g0 -Wall -Wextra -s -o <tmpdir>/07-stripped src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/08-keygen-name src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/09-custom-hash src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/10-ptrace src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/11-timing src/main.c
+cc -O0 -g0 -Wall -Wextra -fno-toplevel-reorder -o <tmpdir>/12-int3-scan.tmp src/main.c
+python3 src/patch_hash.py <tmpdir>/12-int3-scan.tmp
+patched expected = {0x025f4cb5, 1} (379 code bytes hashed)
+mv <tmpdir>/12-int3-scan.tmp <tmpdir>/12-int3-scan
+cc -O0 -g0 -Wall -Wextra -I src -o <tmpdir>/13-env-checks src/main.c
+cc -O0 -g0 -Wall -Wextra -fno-toplevel-reorder -o <tmpdir>/14-smc-xor.tmp src/main.c
+python3 src/encrypt.py <tmpdir>/14-smc-xor.tmp
+encrypted 147 code bytes of the verify() region with a 8-byte key
+mv <tmpdir>/14-smc-xor.tmp <tmpdir>/14-smc-xor
+cc -O0 -g0 -Wall -Wextra -fno-toplevel-reorder -o <tmpdir>/15-smc-layers.tmp src/main.c
+python3 src/encrypt.py <tmpdir>/15-smc-layers.tmp
+target_h=0x99e98c6f; encrypted 84 bytes (layer1) and 118 bytes (layer2, prefix-derived key)
+mv <tmpdir>/15-smc-layers.tmp <tmpdir>/15-smc-layers
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/16-cff-manual src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/17-opaque src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/18-vm-intro src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/19-vm-check src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/20-vm-obf src/main.c
+python3 src/gen_want.py <tmpdir>/.build-21-packed/want.h
+cc -Os -fPIC -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fcf-protection=none -fno-builtin -I<tmpdir>/.build-21-packed -c src/payload.c -o <tmpdir>/.build-21-packed/payload.o
+ld -T src/payload.ld --oformat binary -o <tmpdir>/.build-21-packed/payload.bin <tmpdir>/.build-21-packed/payload.o
+python3 src/pack.py <tmpdir>/.build-21-packed/payload.bin <tmpdir>/.build-21-packed/packed.h
+cc -O0 -g0 -Wall -Wextra -I<tmpdir>/.build-21-packed -o <tmpdir>/21-packed src/main.c
+cc -O0 -g0 -Wall -Wextra -fno-toplevel-reorder -o <tmpdir>/22-antidebug-mix.tmp src/main.c
+python3 src/patch_hash.py <tmpdir>/22-antidebug-mix.tmp
+patched expected = 0xbb1b485c
+mv <tmpdir>/22-antidebug-mix.tmp <tmpdir>/22-antidebug-mix
+clang --target=riscv64-unknown-elf -march=rv64im -mabi=lp64 -O1 -g0 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -Wall -Wextra -c -o <tmpdir>/23-riscv.o src/main.c
+/usr/bin/ld.lld-23 -static -e _start -o <tmpdir>/23-riscv <tmpdir>/23-riscv.o
+rm -f <tmpdir>/23-riscv.o
+clang --target=aarch64-linux-gnu -O1 -g0 -ffreestanding -fno-builtin -fno-stack-protector -fno-pic -Wall -Wextra -c -o <tmpdir>/24-aarch64.o src/main.c
+/usr/bin/ld.lld-23 -static -e _start -o <tmpdir>/24-aarch64 <tmpdir>/24-aarch64.o
+rm -f <tmpdir>/24-aarch64.o
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/25-constraints src/main.c
+cc -O0 -g0 -Wall -Wextra -o <tmpdir>/26-signals src/main.c
+g++ -O0 -g0 -Wall -Wextra -o <tmpdir>/27-cpp-vtables src/main.cpp
+cc -Os -fPIC -ffreestanding -fno-stack-protector -fno-asynchronous-unwind-tables -fcf-protection=none -fno-builtin -c src/stage2.c -o <tmpdir>/.build-28-boss/stage2.o
+ld -T src/stage2.ld --oformat binary -o <tmpdir>/.build-28-boss/stage2.bin <tmpdir>/.build-28-boss/stage2.o
+python3 src/pack.py <tmpdir>/.build-28-boss/stage2.bin src/SPOILERS <tmpdir>/.build-28-boss/stage2_packed.h
+cc -O1 -g0 -Wall -Wextra -s -I<tmpdir>/.build-28-boss -o <tmpdir>/28-boss src/main.c

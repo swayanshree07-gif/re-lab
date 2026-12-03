@@ -1,0 +1,3 @@
+sh tools/rvemu_test.sh
+native ef9f21f374523077 / rvemu ef9f21f374523077
+rvemu self-test: PASS

@@ -1,0 +1,2 @@
+python3 tools/lint.py
+lint: 28 challenges, 0 errors, 0 warnings

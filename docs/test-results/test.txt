@@ -1,0 +1,60 @@
+make[1]: './dist/01-plain-strcmp' is up to date.
+make[1]: './dist/02-stack-strings' is up to date.
+make[1]: './dist/03-xor-single' is up to date.
+make[1]: './dist/04-xor-rolling' is up to date.
+make[1]: './dist/05-math-key' is up to date.
+make[1]: './dist/06-serial-format' is up to date.
+make[1]: './dist/07-stripped' is up to date.
+make[1]: './dist/08-keygen-name' is up to date.
+make[1]: './dist/09-custom-hash' is up to date.
+make[1]: './dist/10-ptrace' is up to date.
+make[1]: './dist/11-timing' is up to date.
+make[1]: './dist/12-int3-scan' is up to date.
+make[1]: './dist/13-env-checks' is up to date.
+make[1]: './dist/14-smc-xor' is up to date.
+make[1]: './dist/15-smc-layers' is up to date.
+make[1]: './dist/16-cff-manual' is up to date.
+make[1]: './dist/17-opaque' is up to date.
+make[1]: './dist/18-vm-intro' is up to date.
+make[1]: './dist/19-vm-check' is up to date.
+make[1]: './dist/20-vm-obf' is up to date.
+make[1]: './dist/21-packed' is up to date.
+make[1]: './dist/22-antidebug-mix' is up to date.
+make[1]: './dist/23-riscv' is up to date.
+make[1]: './dist/24-aarch64' is up to date.
+make[1]: './dist/25-constraints' is up to date.
+make[1]: './dist/26-signals' is up to date.
+make[1]: './dist/27-cpp-vtables' is up to date.
+make[1]: './dist/28-boss' is up to date.
+python3 tools/run_tests.py
+[PASS] 01-plain-strcmp
+[PASS] 02-stack-strings
+[PASS] 03-xor-single
+[PASS] 04-xor-rolling
+[PASS] 05-math-key
+[PASS] 06-serial-format
+[PASS] 07-stripped
+[PASS] 08-keygen-name
+[PASS] 09-custom-hash
+[PASS] 10-ptrace
+[PASS] 11-timing
+[PASS] 12-int3-scan
+[PASS] 13-env-checks
+[PASS] 14-smc-xor
+[PASS] 15-smc-layers
+[PASS] 16-cff-manual
+[PASS] 17-opaque
+[PASS] 18-vm-intro
+[PASS] 19-vm-check
+[PASS] 20-vm-obf
+[PASS] 21-packed
+[PASS] 22-antidebug-mix
+[PASS] 23-riscv
+       (no emulator for 24-aarch64: run checks skipped, static solver only)
+[PASS] 24-aarch64
+[PASS] 25-constraints
+[PASS] 26-signals
+[PASS] 27-cpp-vtables
+[PASS] 28-boss
+
+28/28 challenges passed
