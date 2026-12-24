@@ -1,5 +1,7 @@
 # re-lab: a self-made reverse engineering course
 
+[![tests](https://github.com/swayanshree07-gif/re-lab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/swayanshree07-gif/re-lab/actions/workflows/tests.yml)
+
 re-lab is a set of **28 original, harmless Linux crackmes** that get steadily harder. Each one is a small program
 that asks for a password (or a name and serial) and you have to work out the right answer by taking the binary apart
 with tools such as Ghidra, gdb (with GEF), objdump, strace and ltrace. The course runs from a plain string compare up
