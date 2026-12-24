@@ -141,11 +141,11 @@ More on each helper, with examples: [tools/README.md](tools/README.md).
   - `make`, `gcc` and `g++` (tested with GCC 13.3; 27 is C++)
   - `clang` and `ld.lld` (tested with clang 18) to build the RISC-V (23) and AArch64 (24) challenges and the emulator self-test
   - `python3` (tested with 3.12; solvers use only the standard library)
-  - `objdump` (binutils)
+  - `objdump` (binutils) and `llvm-objdump` (llvm)
 
   ```
   sudo apt update
-  sudo apt install build-essential clang lld binutils python3
+  sudo apt install build-essential clang lld llvm binutils python3
   ```
 - **Optional tools** (everything still builds and `make test` still passes without them):
 

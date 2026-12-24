@@ -21,7 +21,7 @@ jobs:
       - name: Install system packages
         run: |
           sudo apt-get update -q
-          sudo apt-get install -y -q --no-install-recommends build-essential clang lld binutils gdb strace
+          sudo apt-get install -y -q --no-install-recommends build-essential clang lld llvm binutils gdb strace
       - name: Build and solve every challenge
         run: |
           make test
