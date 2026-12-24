@@ -26,7 +26,7 @@ def trace(binary, location, expr, stdin_text="", max_hits=100000, hw=False, time
             f.write(stdin_text + "\n")
         cmds = os.path.join(tmp, "cmds.gdb")
         with open(cmds, "w") as f:
-            # one command per line: multi-line -ex arguments hang gdb (Day 6 note)
+            # one command per line: multi-line -ex arguments hang gdb (note)
             f.write("set pagination off\nset confirm off\nset debuginfod enabled off\n")
             if hw:
                 f.write("starti < %s\n" % inp)
