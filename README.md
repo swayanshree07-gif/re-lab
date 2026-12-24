@@ -1,5 +1,7 @@
 # re-lab: a self-made reverse engineering course
 
+[![tests](https://github.com/swayanshree07-gif/re-lab/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/swayanshree07-gif/re-lab/actions/workflows/tests.yml)
+
 re-lab is a set of **28 original, harmless Linux crackmes** that get steadily harder. Each one is a small program
 that asks for a password (or a name and serial) and you have to work out the right answer by taking the binary apart
 with tools such as Ghidra, gdb (with GEF), objdump, strace and ltrace. The course runs from a plain string compare up
@@ -139,11 +141,11 @@ More on each helper, with examples: [tools/README.md](tools/README.md).
   - `make`, `gcc` and `g++` (tested with GCC 13.3; 27 is C++)
   - `clang` and `ld.lld` (tested with clang 18) to build the RISC-V (23) and AArch64 (24) challenges and the emulator self-test
   - `python3` (tested with 3.12; solvers use only the standard library)
-  - `objdump` (binutils)
+  - `objdump` (binutils) and `llvm-objdump` (llvm)
 
   ```
   sudo apt update
-  sudo apt install build-essential clang lld binutils python3
+  sudo apt install build-essential clang lld llvm binutils python3
   ```
 - **Optional tools** (everything still builds and `make test` still passes without them):
 

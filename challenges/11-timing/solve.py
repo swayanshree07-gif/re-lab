@@ -5,7 +5,7 @@ Reads `keys` and `enc` from the symbol table, decodes both candidates
 (enc[i] ^ (key + 7*i)); the one accepted in a normal run is the password,
 the other one is the decoy. Then, if gdb is installed, checks:
   - breakpoint in compare + 0.3 s pause  -> decoy accepted, password rejected
-  - scripted single-step (stepi 1000 from check) -> decoy accepted
+  - scripted single-step (5 stepi in compare, 10 ms apart) -> decoy accepted
   - bypass: break at the instruction that reads `slow` (found in objdump),
     `set {int}&slow = 0` -> password accepted even after the pause
 """
@@ -65,7 +65,9 @@ def main(binary):
             problems.append("password accepted after a breakpoint pause (timing check not working)")
         if not gdb_script(binary, decoy, pause):
             problems.append("decoy not accepted after a breakpoint pause")
-        if not gdb_script(binary, decoy, ["break check", "run < @IN", "delete", "stepi 1000", "continue"]):
+        # step like a person, 10 ms apart: a single `stepi 1000` can finish inside 20 ms on a fast PC
+        steps = ["break compare", "run < @IN", "delete"] + ["stepi", "shell sleep 0.01"] * 5 + ["continue"]
+        if not gdb_script(binary, decoy, steps):
             problems.append("scripted single-step did not hit the timing trap")
         off = slow_read_offset(binary)
         bypass = pause[:-1] + [f"break *check+{off}", "continue", "set {int}&slow = 0", "continue"]
